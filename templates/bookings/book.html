@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load humanize %}{% block title %}Book a viewing – HouseLink{% endblock %}{% block content %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6"><div class="card form-card"><div class="card-body p-4 p-md-5">
+  <h1 class="h3 mb-3">Book a viewing</h1>
+  <div class="contact-box d-flex gap-3 align-items-center mb-4">
+    {% if prop.cover %}<img src="{{ prop.cover.image.url }}" alt="" width="84" height="62" class="rounded-3" style="object-fit:cover">{% endif %}
+    <div><div class="fw-semibold">{{ prop.title }}</div><div class="meta">{{ prop.district }} · {{ prop.price|intcomma }} RWF{% if prop.listing_type == 'RENT' %} / month{% endif %}</div></div></div>
+  <form method="post">{% csrf_token %}{% include "_form.html" %}<button class="btn btn-primary w-100 py-2">Request viewing</button></form>
+  <p class="meta text-center mt-3 mb-0">The agent will confirm the date. You only pay after the viewing is approved.</p>
+</div></div></div></div>
+{% endblock %}

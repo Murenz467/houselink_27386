@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load humanize %}{% block title %}Receipt {{ payment.receipt_number }} – HouseLink{% endblock %}{% block content %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6"><div class="card form-card"><div class="card-body p-4 p-md-5">
+  <div class="text-center mb-4"><div class="display-5 text-success"><i class="bi bi-check-circle-fill"></i></div><h1 class="h3 mb-1">Payment receipt</h1><div class="meta">{{ payment.receipt_number }}</div></div>
+  <dl class="row mb-0">
+    <dt class="col-5 text-muted fw-normal">Property</dt><dd class="col-7 fw-semibold">{{ booking.property.title }}</dd>
+    <dt class="col-5 text-muted fw-normal">Customer</dt><dd class="col-7">{{ booking.customer }}</dd>
+    <dt class="col-5 text-muted fw-normal">Amount</dt><dd class="col-7 fw-bold text-success">{{ payment.amount|intcomma }} RWF</dd>
+    <dt class="col-5 text-muted fw-normal">Method</dt><dd class="col-7">{{ payment.get_method_display }} ({{ payment.phone }})</dd>
+    <dt class="col-5 text-muted fw-normal">Reference</dt><dd class="col-7">{{ payment.reference }}</dd>
+    <dt class="col-5 text-muted fw-normal">Date</dt><dd class="col-7">{{ payment.date|date:"d M Y, H:i" }}</dd>
+    <dt class="col-5 text-muted fw-normal">Status</dt><dd class="col-7"><span class="badge bg-success">{{ payment.get_status_display }}</span></dd>
+  </dl>
+  <button class="btn btn-outline-secondary mt-4" onclick="window.print()"><i class="bi bi-printer"></i> Print receipt</button>
+</div></div></div></div>
+{% endblock %}

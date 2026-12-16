@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}My profile – HouseLink{% endblock %}{% block content %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6"><div class="card form-card"><div class="card-body p-4 p-md-5">
+  <div class="d-flex gap-3 align-items-center mb-4">{% include "_avatar.html" with u=user size=64 %}
+    <div><h1 class="h4 mb-1">{{ user.get_full_name|default:user.username }}</h1>
+    <span class="meta">{{ user.get_role_display }}</span>
+    {% if user.is_owner %}{% if user.verified %}<span class="badge verified ms-1"><i class="bi bi-patch-check-fill"></i> Verified</span>{% else %}<span class="badge bg-warning text-dark ms-1">Awaiting verification</span>{% endif %}{% endif %}</div></div>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}{% include "_form.html" %}<button class="btn btn-primary px-4">Save changes</button></form>
+</div></div></div></div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}{% load humanize listing_tags %}
+{% block title %}{{ prop.title }} – HouseLink{% endblock %}
+{% block meta_description %}{{ prop.get_listing_type_display }}: {{ prop.title }} in {{ prop.district }}, {{ prop.price|intcomma }} RWF. {{ prop.bedrooms }} bedroom(s), {{ prop.bathrooms }} bathroom(s).{% endblock %}
+{% block content %}
+
+<nav aria-label="breadcrumb"><ol class="breadcrumb small">
+  <li class="breadcrumb-item"><a href="{% url 'listings:list' %}">Properties</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'listings:list' %}?district={{ prop.district }}">{{ prop.district }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ prop.title|truncatechars:48 }}</li>
+</ol></nav>
+
+<div class="row g-4">
+<div class="col-lg-8">
+
+  {# ---- Gallery ---- #}
+  {% with photos=prop.photos.all %}
+  {% if photos %}
+  <div id="gallery" class="carousel slide gallery mb-3" data-bs-ride="false">
+    <div class="carousel-inner">
+      {% for ph in photos %}<div class="carousel-item {% if forloop.first %}active{% endif %}"><img src="{{ ph.image.url }}" class="d-block w-100" alt="{{ prop.title }} – photo {{ forloop.counter }}"></div>{% endfor %}
+    </div>
+    {% if photos|length > 1 %}
+    <button class="carousel-control-prev" type="button" data-bs-target="#gallery" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span><span class="visually-hidden">Previous</span></button>
+    <button class="carousel-control-next" type="button" data-bs-target="#gallery" data-bs-slide="next"><span class="carousel-control-next-icon"></span><span class="visually-hidden">Next</span></button>
+    <div class="gallery-count"><i class="bi bi-images"></i> {{ photos|length }} photos</div>
+    {% endif %}
+  </div>
+  {% if photos|length > 1 %}
+  <div class="row g-2 mb-4">{% for ph in photos %}<div class="col-3 col-md-2"><button type="button" class="thumb" data-bs-target="#gallery" data-bs-slide-to="{{ forloop.counter0 }}"><img src="{{ ph.image.url }}" alt=""></button></div>{% endfor %}</div>
+  {% endif %}
+  {% else %}
+  <div class="ph rounded-4 mb-4" style="height:340px"><i class="bi bi-image fs-1"></i></div>
+  {% endif %}
+  {% endwith %}
+
+  {# ---- Title ---- #}
+  <div class="d-flex flex-wrap gap-2 mb-2">
+    <span class="tag tag-{{ prop.listing_type|lower }}">{{ prop.get_listing_type_display }}</span>
+    <span class="badge bg-{{ prop.badge }} align-self-center">{{ prop.get_status_display }}</span>
+    {% if prop.is_featured %}<span class="tag tag-featured"><i class="bi bi-star-fill"></i> Featured</span>{% endif %}
+  </div>
+  <h1 class="h2">{{ prop.title }}</h1>
+  <p class="text-muted mb-3"><i class="bi bi-geo-alt-fill text-primary"></i> {{ prop.address }}, {{ prop.district }} District
+    {% if avg %}<span class="ms-3 text-warning">{{ avg|stars }}</span> <span class="text-muted small">{{ avg|floatformat:1 }} ({{ reviews|length }} review{{ reviews|length|pluralize }})</span>{% endif %}</p>
+
+  {# ---- Key facts ---- #}
+  <div class="facts mb-4">
+    <div><i class="bi bi-building"></i><strong>{{ prop.get_property_type_display }}</strong><span>Type</span></div>
+    {% if prop.property_type != 'OFFICE' and prop.property_type != 'COMMERCIAL' %}
+    <div><i class="bi bi-door-open"></i><strong>{{ prop.bedrooms }}</strong><span>Bedroom{{ prop.bedrooms|pluralize }}</span></div>
+    {% endif %}
+    <div><i class="bi bi-droplet"></i><strong>{{ prop.bathrooms }}</strong><span>Bathroom{{ prop.bathrooms|pluralize }}</span></div>
+    {% if prop.area_sqm %}<div><i class="bi bi-rulers"></i><strong>{{ prop.area_sqm }} m²</strong><span>Size</span></div>{% endif %}
+    <div><i class="bi bi-car-front"></i><strong>{% if prop.parking %}Yes{% else %}No{% endif %}</strong><span>Parking</span></div>
+    <div><i class="bi bi-lamp"></i><strong>{% if prop.furnished %}Furnished{% else %}Unfurnished{% endif %}</strong><span>Interior</span></div>
+  </div>
+
+  <h2 class="h5">About this property</h2>
+  <p class="desc">{{ prop.description }}</p>
+
+  {% if prop.amenity_list %}
+  <h2 class="h5 mt-4">Features &amp; amenities</h2>
+  <ul class="amenities">{% for a in prop.amenity_list %}<li><i class="bi bi-check-circle-fill"></i> {{ a }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {# ---- Reviews ---- #}
+  <h2 class="h5 mt-5">Reviews {% if avg %}<small class="text-muted fw-normal">· {{ avg|floatformat:1 }} / 5</small>{% endif %}</h2>
+  {% for r in reviews %}
+    <div class="review">
+      <div class="d-flex justify-content-between"><strong>{{ r.customer.get_full_name|default:r.customer.username }}</strong><span class="text-warning">{{ r.rating|stars }}</span></div>
+      <div class="meta mb-1">{{ r.created_at|date:"d M Y" }}</div>
+      {% if r.comment %}<p class="mb-0">{{ r.comment }}</p>{% endif %}
+    </div>
+  {% empty %}<p class="text-muted">No reviews yet. Reviews can be left after an approved viewing.</p>{% endfor %}
+  {% if can_review %}
+    <form method="post" action="{% url 'listings:review' prop.pk %}" class="card card-body mt-3 border-0 shadow-sm">{% csrf_token %}
+      <h3 class="h6">Leave a review</h3>{% include "_form.html" with form=review_form %}<button class="btn btn-outline-primary">Submit review</button></form>
+  {% endif %}
+
+  {# ---- Similar ---- #}
+  {% if similar %}
+  <h2 class="h5 mt-5 mb-3">Similar properties</h2>
+  <div class="row g-4">{% for p in similar %}{% include "_card.html" %}{% endfor %}</div>
+  {% endif %}
+</div>
+
+{# ---- Sidebar ---- #}
+<div class="col-lg-4">
+  <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top:90px"><div class="card-body p-4">
+    <div class="meta">{% if prop.listing_type == 'RENT' %}Monthly rent{% else %}Asking price{% endif %}</div>
+    <div class="price display-6 mb-1">{{ prop.price|intcomma }} <small class="fs-6">RWF</small></div>
+    {% if prop.price_per_sqm and prop.listing_type == 'SALE' %}<div class="meta mb-3">≈ {{ prop.price_per_sqm|intcomma }} RWF per m²</div>{% else %}<div class="mb-3"></div>{% endif %}
+
+    {% if user.is_authenticated %}
+      {% if user.is_customer %}
+        {% if prop.status == 'PUBLISHED' %}<a class="btn btn-primary w-100 mb-2 py-2" href="{% url 'bookings:book' prop.pk %}"><i class="bi bi-calendar-check"></i> Book a viewing</a>
+        {% else %}<button class="btn btn-secondary w-100 mb-2 py-2" disabled>Not available</button>{% endif %}
+        <a class="btn btn-outline-primary w-100 mb-2" href="{% url 'chat:thread' prop.owner.pk %}?property={{ prop.pk }}"><i class="bi bi-chat-dots"></i> Chat with agent</a>
+        <form method="post" action="{% url 'listings:favorite' prop.pk %}">{% csrf_token %}<button class="btn btn-outline-danger w-100">{% if is_favorite %}<i class="bi bi-heart-fill"></i> Saved{% else %}<i class="bi bi-heart"></i> Save to favorites{% endif %}</button></form>
+      {% elif is_manager and prop.owner == user %}<a class="btn btn-outline-primary w-100" href="{% url 'listings:mine' %}">Manage my listings</a>{% endif %}
+    {% else %}
+      <a class="btn btn-primary w-100 py-2" href="{% url 'accounts:login' %}?next={{ request.path }}">Log in to book or chat</a>
+    {% endif %}
+
+    <hr class="my-4">
+    {% include "_agent_contact.html" %}
+    <div class="meta text-center mt-3"><i class="bi bi-eye"></i> {{ prop.view_count|intcomma }} views · Listed {{ prop.created_at|naturaltime }}</div>
+  </div></div>
+</div>
+</div>
+{% endblock %}

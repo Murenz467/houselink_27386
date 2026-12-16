@@ -1,0 +1,90 @@
+{% extends "base.html" %}{% load humanize %}
+{% block content %}
+
+<section class="hero">
+  <div class="row align-items-end g-4">
+    <div class="col-lg-7">
+      <span class="hero-kicker"><i class="bi bi-patch-check-fill"></i> Verified listings across Rwanda</span>
+      <h1>Find your next home in Rwanda</h1>
+      <p class="lead">Houses, apartments, offices and shops to rent or buy. Book a viewing online and pay your deposit with Mobile Money.</p>
+    </div>
+    {% if stats %}
+    <div class="col-lg-5">
+      <div class="hero-stats">
+        <div><strong>{{ stats.listings }}</strong><span>Properties</span></div>
+        <div><strong>{{ stats.agents }}</strong><span>Verified agents</span></div>
+        <div><strong>{{ stats.districts }}</strong><span>Districts</span></div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <form method="get" class="search-box mt-4">
+    <div class="row g-2">
+      <div class="col-lg-4"><div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span>{{ form.q }}</div></div>
+      <div class="col-6 col-lg-2">{{ form.listing_type }}</div>
+      <div class="col-6 col-lg-3">{{ form.district }}</div>
+      <div class="col-6 col-lg-3">{{ form.property_type }}</div>
+      <div class="col-6 col-lg-2">{{ form.bedrooms }}</div>
+      <div class="col-6 col-lg-2">{{ form.min_price }}</div>
+      <div class="col-6 col-lg-2">{{ form.max_price }}</div>
+      <div class="col-6 col-lg-2">{{ form.sort }}</div>
+      <div class="col-6 col-lg-2 d-flex align-items-center"><div class="form-check">{{ form.furnished }}<label class="form-check-label small" for="{{ form.furnished.id_for_label }}">Furnished</label></div></div>
+      <div class="col-6 col-lg-2"><button class="btn btn-primary w-100"><i class="bi bi-search"></i> Search</button></div>
+      <div class="col-6 col-lg-2"><a class="btn btn-outline-secondary w-100" href="{% url 'listings:list' %}">Reset</a></div>
+    </div>
+  </form>
+</section>
+
+{% if featured %}
+<section class="mb-5">
+  <div class="section-title"><div><h2 class="h4 mb-0">Featured properties</h2><div class="meta">Hand-picked by our team</div></div></div>
+  <div class="row g-4">{% for p in featured %}{% include "_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if top_districts %}
+<section class="mb-5">
+  <div class="section-title"><h2 class="h4 mb-0">Browse by district</h2></div>
+  <div class="d-flex flex-wrap gap-2">
+    {% for d in top_districts %}
+      <a class="chip" href="?district={{ d.district }}"><i class="bi bi-geo-alt-fill"></i> {{ d.district }} <span>{{ d.n }}</span></a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section>
+  <div class="section-title">
+    <h2 class="h4 mb-0">{% if filtered %}Search results{% else %}Latest properties{% endif %} <small class="text-muted fs-6 fw-normal">({{ page.paginator.count }})</small></h2>
+  </div>
+  <div class="row g-4">
+    {% for p in page %}{% include "_card.html" %}
+    {% empty %}
+      <div class="col-12"><div class="empty-state"><i class="bi bi-house-slash"></i><h3 class="h5">No properties match your search</h3><p class="text-muted mb-3">Try widening your filters or browse every listing.</p><a class="btn btn-primary" href="{% url 'listings:list' %}">Clear filters</a></div></div>
+    {% endfor %}
+  </div>
+  {% if page.has_other_pages %}
+  <nav class="mt-4" aria-label="Pagination"><ul class="pagination justify-content-center">
+    {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{{ qs_extra }}&page={{ page.previous_page_number }}">Previous</a></li>{% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ page.number }} of {{ page.paginator.num_pages }}</span></li>
+    {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{{ qs_extra }}&page={{ page.next_page_number }}">Next</a></li>{% endif %}
+  </ul></nav>
+  {% endif %}
+</section>
+
+{% if featured_agents %}
+<section class="cta-band mt-5">
+  <div class="text-center mb-4"><h2 class="h4 mb-2">Didn't find what you're looking for?</h2>
+  <p class="text-muted mb-0">Call one of our verified agents. They know the market and can find the right place for you.</p></div>
+  <div class="row g-4 justify-content-center">{% for a in featured_agents %}{% include "_agent_card.html" %}{% endfor %}</div>
+  <div class="text-center mt-4"><a class="btn btn-outline-primary" href="{% url 'accounts:agents' %}">Meet all agents <i class="bi bi-arrow-right"></i></a></div>
+</section>
+{% elif not user.is_authenticated %}
+<section class="cta-band mt-5 text-center">
+  <h2 class="h4 mb-2">Didn't find what you're looking for?</h2>
+  <p class="text-muted mb-3">Log in or create a free account to contact our verified agents by phone or WhatsApp.</p>
+  <a class="btn btn-primary me-2" href="{% url 'accounts:login' %}">Log in</a><a class="btn btn-outline-primary" href="{% url 'accounts:register' %}">Create account</a>
+</section>
+{% endif %}
+{% endblock %}

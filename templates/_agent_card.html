@@ -1,0 +1,15 @@
+<div class="col-md-6 col-lg-4"><div class="card agent-card h-100"><div class="card-body p-4">
+  <div class="d-flex gap-3 align-items-center mb-3">
+    {% include "_avatar.html" with u=a size=64 %}
+    <div class="min-w-0"><h3 class="h5 mb-0"><a class="text-dark text-decoration-none" href="{% url 'accounts:agent_detail' a.pk %}">{{ a }}</a></h3>
+    {% if a.agency_name %}<div class="meta">{{ a.agency_name }}</div>{% endif %}
+    {% if a.verified %}<span class="badge verified"><i class="bi bi-patch-check-fill"></i> Verified agent</span>{% endif %}</div>
+  </div>
+  <p class="meta mb-1"><i class="bi bi-geo-alt-fill text-primary"></i> {% if a.district %}{{ a.district }} District{% else %}Rwanda{% endif %}</p>
+  <p class="meta mb-3"><i class="bi bi-houses text-primary"></i> {{ a.n }} active listing{{ a.n|pluralize }}</p>
+  <div class="row g-2">
+    <div class="col-6"><a class="btn btn-primary w-100" href="tel:{{ a.phone_intl }}"><i class="bi bi-telephone-fill"></i> Call</a></div>
+    <div class="col-6"><a class="btn btn-wa w-100" target="_blank" rel="noopener" href="{{ a.whatsapp_url }}"><i class="bi bi-whatsapp"></i> WhatsApp</a></div>
+  </div>
+  <div class="text-center mt-2 small fw-semibold">{{ a.phone }}</div>
+</div></div></div>

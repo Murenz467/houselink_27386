@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}{{ agent }} – HouseLink agent{% endblock %}{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{% url 'accounts:agents' %}">Agents</a></li><li class="breadcrumb-item active">{{ agent }}</li></ol></nav>
+<div class="card border-0 shadow-sm rounded-4 mb-4"><div class="card-body p-4"><div class="row g-4 align-items-center">
+  <div class="col-md-8 d-flex gap-3 align-items-center">{% include "_avatar.html" with u=agent size=96 %}
+    <div><h1 class="h3 mb-1">{{ agent }}</h1>
+    {% if agent.agency_name %}<div class="text-muted">{{ agent.agency_name }}</div>{% endif %}
+    {% if agent.verified %}<span class="badge verified"><i class="bi bi-patch-check-fill"></i> Verified agent</span>{% endif %}
+    <div class="meta mt-2">{% if agent.district %}<i class="bi bi-geo-alt-fill text-primary"></i> Based in {{ agent.district }} District · {% endif %}Member since {{ agent.date_joined|date:"F Y" }}</div></div></div>
+  <div class="col-md-4">
+    {% if agent.phone %}<a class="btn btn-primary w-100 mb-2" href="tel:{{ agent.phone_intl }}"><i class="bi bi-telephone-fill"></i> Call {{ agent.phone }}</a>
+    <a class="btn btn-wa w-100 mb-2" target="_blank" rel="noopener" href="{{ agent.whatsapp_url }}"><i class="bi bi-whatsapp"></i> WhatsApp</a>{% endif %}
+    {% if user.is_authenticated and user != agent %}<a class="btn btn-outline-primary w-100" href="{% url 'chat:thread' agent.pk %}"><i class="bi bi-chat-dots"></i> Message on HouseLink</a>{% endif %}</div>
+</div>{% if agent.bio %}<hr><p class="mb-0" style="white-space:pre-line">{{ agent.bio }}</p>{% endif %}</div></div>
+<h2 class="h4 mb-3">Properties by {{ agent.first_name|default:agent }} <small class="text-muted fs-6">({{ props|length }})</small></h2>
+<div class="row g-4">{% for p in props %}{% include "_card.html" %}{% empty %}<div class="col-12"><div class="empty-state"><i class="bi bi-houses"></i><p class="text-muted mb-0">No active listings right now. Call the agent to ask what's coming up.</p></div></div>{% endfor %}</div>
+{% endblock %}

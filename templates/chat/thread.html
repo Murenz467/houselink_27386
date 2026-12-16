@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Chat with {{ other }} – HouseLink{% endblock %}{% block content %}
+<div class="d-flex gap-3 align-items-center mb-3">{% include "_avatar.html" with u=other size=48 %}
+  <div><h1 class="h4 mb-0">{{ other }}</h1>{% if prop %}<div class="meta">About: <a href="{{ prop.get_absolute_url }}">{{ prop.title }}</a></div>{% endif %}</div></div>
+<div class="card border-0 shadow-sm rounded-4"><div class="card-body" id="thread" style="max-height:55vh;overflow:auto;background:#f2f7f4;border-radius:1rem 1rem 0 0">
+{% for m in msgs %}<div class="d-flex mb-2 {% if m.sender == user %}justify-content-end{% endif %}"><div class="bubble {% if m.sender == user %}me{% else %}them{% endif %}">{{ m.content|linebreaksbr }}<small>{{ m.sent_at|date:"d M H:i" }}</small></div></div>
+{% empty %}<p class="text-muted text-center my-4">Say hello 👋</p>{% endfor %}</div>
+<div class="card-footer bg-white border-0 p-3"><form method="post" class="d-flex gap-2">{% csrf_token %}{% if prop %}<input type="hidden" name="property" value="{{ prop.pk }}">{% endif %}
+<input class="form-control" name="content" placeholder="Type a message…" required autofocus><button class="btn btn-primary px-4"><i class="bi bi-send-fill"></i></button></form></div></div>
+<script>var t=document.getElementById('thread');if(t)t.scrollTop=t.scrollHeight;</script>
+{% endblock %}

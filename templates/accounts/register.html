@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Create account – HouseLink{% endblock %}{% block content %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6"><div class="card form-card"><div class="card-body p-4 p-md-5">
+  <div class="text-center mb-4"><h1 class="h3 mb-1">Create your account</h1><p class="meta mb-0">Choose <strong>Buyer / Tenant</strong> to find a home, or <strong>Owner / Agent</strong> to list properties.</p></div>
+  <form method="post">{% csrf_token %}{% include "_form.html" %}<button class="btn btn-primary w-100 py-2">Create account</button></form>
+  <p class="mt-4 mb-0 text-center meta">Already registered? <a class="fw-semibold" href="{% url 'accounts:login' %}">Log in</a></p>
+</div></div></div></div>
+{% endblock %}

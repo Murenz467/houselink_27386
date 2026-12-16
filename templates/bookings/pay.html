@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load humanize %}{% block title %}Pay deposit – HouseLink{% endblock %}{% block content %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6"><div class="card form-card"><div class="card-body p-4 p-md-5">
+  <h1 class="h3 mb-1">Pay deposit</h1><p class="meta mb-4">{{ prop.title }} · {{ prop.price|intcomma }} RWF{% if prop.listing_type == 'RENT' %} / month{% endif %}</p>
+  <form method="post">{% csrf_token %}{% include "_form.html" %}<button class="btn btn-success w-100 py-2"><i class="bi bi-lock-fill"></i> Pay now</button></form>
+  <div class="alert alert-light border mt-4 mb-0 small"><i class="bi bi-info-circle"></i> <strong>Demo gateway:</strong> MTN numbers start 078/079, Airtel 072/073. A number ending in 0000 simulates a failed payment. No real money is charged.</div>
+</div></div></div></div>
+{% endblock %}

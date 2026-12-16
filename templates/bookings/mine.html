@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}My bookings – HouseLink{% endblock %}{% block content %}
+<div class="mb-3"><h1 class="h3 mb-0">My bookings</h1><div class="meta">Track your viewing requests and payments.</div></div>
+<div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>Property</th><th>Visit date</th><th>Status</th><th></th></tr></thead><tbody>
+{% for b in bookings %}<tr>
+  <td><a class="fw-semibold text-decoration-none" href="{{ b.property.get_absolute_url }}">{{ b.property.title }}</a><div class="meta">{{ b.property.district }}</div></td>
+  <td>{{ b.visit_date|date:"D, d M Y" }}</td>
+  <td><span class="badge bg-{{ b.badge }}">{{ b.get_status_display }}</span></td>
+  <td class="text-end text-nowrap">
+    {% if b.status == 'APPROVED' %}<a class="btn btn-sm btn-success" href="{% url 'bookings:pay' b.pk %}"><i class="bi bi-phone"></i> Pay deposit</a>{% endif %}
+    {% if b.status == 'PAID' %}<a class="btn btn-sm btn-outline-success" href="{% url 'bookings:receipt' b.pk %}"><i class="bi bi-receipt"></i> Receipt</a>{% endif %}
+    {% if b.status == 'REQUESTED' or b.status == 'APPROVED' or b.status == 'PAID' %}<form class="d-inline" method="post" action="{% url 'bookings:action' b.pk 'cancel' %}" onsubmit="return confirm('Cancel this booking?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Cancel</button></form>{% endif %}
+  </td></tr>
+{% empty %}<tr><td colspan="4"><div class="empty-state shadow-none py-4"><i class="bi bi-calendar-x"></i><p class="text-muted mb-3">No bookings yet.</p><a class="btn btn-primary" href="{% url 'listings:list' %}">Find a property</a></div></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Saved properties – HouseLink{% endblock %}{% block content %}
+<div class="page-head"><h1>Saved properties</h1><p>The places you've bookmarked, all in one list.</p></div>
+<div class="row g-4">{% for p in props %}{% include "_card.html" %}{% empty %}
+<div class="col-12"><div class="empty-state"><i class="bi bi-heart"></i><h2 class="h5">Nothing saved yet</h2><p class="text-muted">Tap “Save to favorites” on any property to find it here later.</p><a class="btn btn-primary" href="{% url 'listings:list' %}">Browse properties</a></div></div>{% endfor %}</div>
+{% endblock %}
